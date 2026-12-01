@@ -123,6 +123,28 @@ func standardToUpstreamConfig(data map[string]any, config *service.StandardDatab
 		if v, ok := data["ca_certificate"]; ok {
 			config.TlsAuth.CaCertificate = v.(string)
 		}
+	case service.DatabaseAuthenticationTypeSqlAuthentication:
+		if config.SqlAuthentication == nil {
+			config.SqlAuthentication = new(service.DatabaseSqlAuthConfiguration)
+		}
+
+		if v, ok := data["username"]; ok {
+			config.SqlAuthentication.Username = v.(string)
+		}
+		if v, ok := data["password"]; ok {
+			config.SqlAuthentication.Password = v.(string)
+		}
+	case service.DatabaseAuthenticationTypeKerberos:
+		if config.Kerberos == nil {
+			config.Kerberos = new(service.DatabaseKerberosAuthConfiguration)
+		}
+
+		if v, ok := data["username"]; ok {
+			config.Kerberos.Username = v.(string)
+		}
+		if v, ok := data["password"]; ok {
+			config.Kerberos.Password = v.(string)
+		}
 	case service.DatabaseAuthenticationTypeNoAuth:
 	default:
 		return diag.Errorf(`database authentication type "%s" is invalid`, authType)

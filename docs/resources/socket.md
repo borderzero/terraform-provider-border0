@@ -91,6 +91,25 @@ resource "border0_socket" "example_aws_rds_with_iam_auth" {
   }
 }
 
+// create a database socket and link it to a connector that was created with terraform
+// this socket will be used to connect to a Microsoft SQL Server with SQL Server authentication
+resource "border0_socket" "example_mssql_with_sql_auth" {
+  name              = "example-mssql-with-sql-auth"
+  recording_enabled = true
+  socket_type       = "database"
+  connector_ids     = [border0_connector.example.id] // link to a connector that was created with terraform
+
+  database_configuration {
+    protocol            = "mssql"
+    hostname            = "sqlserver.internal.example.com"
+    port                = 1433
+    database_name       = "some_database"
+    authentication_type = "sql_authentication"
+    username            = "some_sql_login"
+    password            = "from:file:/path/to/password/file"
+  }
+}
+
 // create an SSH socket and link it to a connector that was created with terraform
 // this socket will be used to connect to an AWS EC2 instance with EC2 Instance Connect
 // https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-connect-set-up.html
@@ -189,7 +208,7 @@ Optional:
 
 Optional:
 
-- `authentication_type` (String) The upstream authentication type. Valid values: `username_and_password`, `tls`, `iam`. Defaults to `username_and_password`.
+- `authentication_type` (String) The upstream authentication type. Valid values: `username_and_password`, `tls`, `iam`, `no_auth`, `sql_authentication`, `kerberos`. Use `sql_authentication` or `kerberos` when protocol is `mssql`. Defaults to `username_and_password`.
 - `aws_credentials` (Block List) The upstream service's AWS credentials. (see [below for nested schema](#nestedblock--database_configuration--aws_credentials))
 - `azure_ad_auth` (Boolean) Indicates if Azure AD authentication is enabled. Only used when service type is `azure_sql`.
 - `azure_ad_integrated` (Boolean) Indicates if Azure integrated authentication is enabled. Only used when service type is `azure_sql`.
@@ -203,7 +222,7 @@ Optional:
 - `gcp_credentials` (String, Sensitive) The upstream GCP credentials.
 - `hostname` (String) The upstream database hostname.
 - `kerberos_auth` (Boolean) Indicates if Kerberos authentication is enabled. Only used when service type is `azure_sql`.
-- `password` (String, Sensitive) The upstream password. Used when authentication type is either `username_and_password` or `tls`.
+- `password` (String, Sensitive) The upstream password. Used when authentication type is `username_and_password`, `tls`, `sql_authentication` or `kerberos`.
 - `port` (Number) The upstream database port number.
 - `private_key` (String, Sensitive) The upstream private key. Only used when authentication type is `tls`.
 - `protocol` (String) The upstream database protocol. Valid values: `mysql`, `postgres`, `mssql`, `cockroachdb`, `mongodb` or `aerospike`. Defaults to `mysql`.
@@ -211,7 +230,7 @@ Optional:
 - `service_type` (String) The upstream service type. Valid values: `standard`, `aws_rds`, `gcp_cloud_sql`, `azure_sql`. Defaults to `standard`.
 - `sql_auth` (Boolean) Indicates if standard SQL authentication (username and password) is enabled. Only used when service type is `azure_sql`.
 - `tls_auth` (Boolean) Indicates if TLS authentication is enabled. Only used when service type is `gcp_cloud_sql`.
-- `username` (String, Sensitive) The upstream username. Used when authentication type is either `username_and_password` or `tls`.
+- `username` (String, Sensitive) The upstream username. Used when authentication type is `username_and_password`, `tls`, `sql_authentication` or `kerberos`.
 
 <a id="nestedblock--database_configuration--aws_credentials"></a>
 ### Nested Schema for `database_configuration.aws_credentials`
