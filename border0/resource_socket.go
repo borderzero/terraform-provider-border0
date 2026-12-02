@@ -307,19 +307,19 @@ func resourceSocket(semaphore *semaphore.Weighted) *schema.Resource {
 							Type:        schema.TypeString,
 							Optional:    true,
 							Default:     service.DatabaseAuthenticationTypeUsernameAndPassword,
-							Description: "The upstream authentication type. Valid values: `username_and_password`, `tls`, `iam`. Defaults to `username_and_password`.",
+							Description: "The upstream authentication type. Valid values: `username_and_password`, `tls`, `iam`, `no_auth`, `sql_authentication`, `kerberos`. Use `sql_authentication` or `kerberos` when protocol is `mssql`. Defaults to `username_and_password`.",
 						},
 						"username": {
 							Type:        schema.TypeString,
 							Optional:    true,
 							Sensitive:   true,
-							Description: "The upstream username. Used when authentication type is either `username_and_password` or `tls`.",
+							Description: "The upstream username. Used when authentication type is `username_and_password`, `tls`, `sql_authentication` or `kerberos`.",
 						},
 						"password": {
 							Type:        schema.TypeString,
 							Optional:    true,
 							Sensitive:   true,
-							Description: "The upstream password. Used when authentication type is either `username_and_password` or `tls`.",
+							Description: "The upstream password. Used when authentication type is `username_and_password`, `tls`, `sql_authentication` or `kerberos`.",
 						},
 						"certificate": {
 							Type:        schema.TypeString,

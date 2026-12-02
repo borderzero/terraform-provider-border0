@@ -76,6 +76,18 @@ func standardFromUpstreamConfig(data *map[string]any, config *service.StandardDa
 		(*data)["certificate"] = config.TlsAuth.Certificate
 		(*data)["private_key"] = config.TlsAuth.Key
 		(*data)["ca_certificate"] = config.TlsAuth.CaCertificate
+	case service.DatabaseAuthenticationTypeSqlAuthentication:
+		if config.SqlAuthentication == nil {
+			return diag.Errorf(`got a socket with database authentication type "sql_authentication" but SQL authentication configuration was not present`)
+		}
+		(*data)["username"] = config.SqlAuthentication.Username
+		(*data)["password"] = config.SqlAuthentication.Password
+	case service.DatabaseAuthenticationTypeKerberos:
+		if config.Kerberos == nil {
+			return diag.Errorf(`got a socket with database authentication type "kerberos" but Kerberos auth configuration was not present`)
+		}
+		(*data)["username"] = config.Kerberos.Username
+		(*data)["password"] = config.Kerberos.Password
 	case service.DatabaseAuthenticationTypeNoAuth:
 	default:
 		return diag.Errorf(`database authentication type "%s" is invalid`, config.AuthenticationType)

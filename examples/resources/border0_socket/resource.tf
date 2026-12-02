@@ -76,6 +76,25 @@ resource "border0_socket" "example_aws_rds_with_iam_auth" {
   }
 }
 
+// create a database socket and link it to a connector that was created with terraform
+// this socket will be used to connect to a Microsoft SQL Server with SQL Server authentication
+resource "border0_socket" "example_mssql_with_sql_auth" {
+  name              = "example-mssql-with-sql-auth"
+  recording_enabled = true
+  socket_type       = "database"
+  connector_ids     = [border0_connector.example.id] // link to a connector that was created with terraform
+
+  database_configuration {
+    protocol            = "mssql"
+    hostname            = "sqlserver.internal.example.com"
+    port                = 1433
+    database_name       = "some_database"
+    authentication_type = "sql_authentication"
+    username            = "some_sql_login"
+    password            = "from:file:/path/to/password/file"
+  }
+}
+
 // create an SSH socket and link it to a connector that was created with terraform
 // this socket will be used to connect to an AWS EC2 instance with EC2 Instance Connect
 // https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-connect-set-up.html
